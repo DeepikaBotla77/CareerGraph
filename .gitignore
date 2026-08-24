@@ -1,0 +1,38 @@
+# ============================================================
+# .gitignore — Student Career Network
+# ============================================================
+
+# Environment variables — NEVER commit real credentials
+.env
+*.env
+.env.local
+.env.production
+
+# Maven build output
+target/
+*.class
+*.jar
+*.war
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+*.eclipse
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+logs/
+*.log
+
+# Spring Boot DevTools
+.spring-boot-devtools.properties
+
+# Test reports
+surefire-reports/
+test-results/

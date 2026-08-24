@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: student-career-network
+    env: docker
+    dockerfilePath: Dockerfile
+    plan: free
+    region: singapore
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: COGNODB_URI
+        value: bolt+s://db-2eb56acd.bravo.databases.cognodb.com:7687
+      - key: COGNODB_USERNAME
+        value: cognodb
+      - key: COGNODB_PASSWORD
+        value: ddc48f972f14c6418d4fff0e75bec8c4
