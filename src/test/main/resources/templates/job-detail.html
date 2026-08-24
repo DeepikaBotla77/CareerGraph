@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(pageTitle=${job?.title} ?: 'Job Detail', activePage='jobs', contentFragment='job-detail')}">
+<head><title>Job Detail</title></head>
+<body>
+<th:block th:fragment="content">
+
+<!-- Not Found -->
+<div th:if="${error}" class="empty-state">
+    <div class="empty-state-icon">⚠️</div>
+    <h3>Job Not Found</h3>
+    <p th:text="${error}">This job does not exist.</p>
+    <a href="/jobs" class="btn btn-secondary" style="margin-top:16px;">← Back to Jobs</a>
+</div>
+
+<div th:if="${job != null}">
+    <a href="/jobs" class="btn btn-ghost btn-sm fade-in" style="margin-bottom:20px;">← Back to Jobs</a>
+
+    <!-- Job Header -->
+    <div class="profile-header fade-in-1">
+        <div style="font-size:48px;">💼</div>
+        <div class="profile-info">
+            <h1 style="font-size:22px;" th:text="${job.title}">Job Title</h1>
+            <p th:text="${company.name} + ' · ' + ${company.industry}">Company · Industry</p>
+            <div class="profile-badges">
+                <span class="badge"
+                      th:class="'badge ' + (${job.level == 'Senior'} ? 'badge-rose' : (${job.level == 'Mid'} ? 'badge-amber' : 'badge-emerald'))"
+                      th:text="${job.level}">Level</span>
+                <span class="badge badge-muted" th:text="'📍 ' + ${job.location}">Location</span>
+                <span class="badge badge-emerald" th:text="'💰 ' + ${job.salaryRange}">Salary</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skill Gap Selector -->
+    <div class="card fade-in-2">
+        <div class="card-title" style="margin-bottom:16px;">🎯 Analyze Skill Gap for a Student</div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <select id="student-picker" style="min-width:240px;">
+                <option value="">-- Select a student --</option>
+                <option th:each="s : ${students}" th:value="${s.id}" th:text="${s.name}">Student</option>
+            </select>
+            <button class="btn btn-primary" onclick="goToSkillGap()">Analyze Skill Gap →</button>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+const jobId = /*[[${job?.id}]]*/ '';
+function goToSkillGap() {
+    const studentId = document.getElementById('student-picker').value;
+    if (!studentId) { alert('Please select a student first.'); return; }
+    window.location.href = `/students/${studentId}/skill-gap/${jobId}`;
+}
+</script>
+
+</th:block>
+</body>
+</html>

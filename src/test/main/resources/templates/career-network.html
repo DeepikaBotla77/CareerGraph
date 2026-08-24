@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(pageTitle='Career Network', activePage='career-network', contentFragment='career-network')}">
+<head><title>Career Network</title></head>
+<body>
+
+<th:block th:fragment="content">
+
+<!-- Cytoscape CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+
+<div class="career-network-page fade-in">
+
+    <!-- Header & Student Selection Bar -->
+    <div class="card p-4 mb-4">
+        <div class="flex justify-between items-center flex-wrap gap-3 mb-3">
+            <div>
+                <h1 class="page-title font-xl">🌐 Career Network</h1>
+                <p class="text-secondary text-sm">Explore how students, skills, jobs, courses, and companies are connected in CognoDB.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <select id="studentSelect" class="form-control" style="min-width:220px;">
+                    <option value="">-- Select Student --</option>
+                    <option th:each="s : ${students}"
+                            th:value="${s.id}"
+                            th:text="${s.name}"
+                            th:selected="${param.studentId != null and param.studentId[0] == s.id}">Student</option>
+                </select>
+                <button class="btn btn-primary" onclick="loadGraphForSelectedStudent()">Explore Career Network</button>
+            </div>
+        </div>
+
+        <!-- Filter Checkboxes & Controls -->
+        <div class="flex justify-between items-center flex-wrap gap-3 border-top pt-3 text-xs">
+            <div class="flex items-center gap-3">
+                <span class="font-bold text-secondary">Show:</span>
+                <label class="filter-check"><input type="checkbox" id="chkSkill" checked onchange="filterGraphNodes()"/> 🧩 Skills</label>
+                <label class="filter-check"><input type="checkbox" id="chkJob" checked onchange="filterGraphNodes()"/> 💼 Jobs</label>
+                <label class="filter-check"><input type="checkbox" id="chkCourse" checked onchange="filterGraphNodes()"/> 📚 Courses</label>
+                <label class="filter-check"><input type="checkbox" id="chkCompany" checked onchange="filterGraphNodes()"/> 🏢 Companies</label>
+                <label class="filter-check"><input type="checkbox" id="chkMentor" checked onchange="filterGraphNodes()"/> 👨‍🏫 Mentors</label>
+            </div>
+            <div class="flex items-center gap-2">
+                <button class="btn btn-secondary btn-sm" onclick="switchViewMode('graph')">🌐 Graph View</button>
+                <button class="btn btn-secondary btn-sm" onclick="switchViewMode('path')">🗺️ Career Path View</button>
+                <button class="btn btn-ghost btn-sm" onclick="resetGraphView()">Fit Graph</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace Container -->
+    <div class="graph-workspace">
+        
+        <!-- View 1: Cytoscape Graph Canvas -->
+        <div id="graphCanvasView" class="graph-canvas-card card p-0">
+            <div id="cy" class="cy-canvas"></div>
+            
+            <!-- Floating Legend -->
+            <div class="graph-legend">
+                <div class="legend-item"><span class="legend-dot student"></span> Student</div>
+                <div class="legend-item"><span class="legend-dot skill"></span> Skill</div>
+                <div class="legend-item"><span class="legend-dot job"></span> Job</div>
+                <div class="legend-item"><span class="legend-dot course"></span> Course</div>
+                <div class="legend-item"><span class="legend-dot company"></span> Company</div>
+                <div class="legend-item"><span class="legend-dot mentor"></span> Mentor</div>
+            </div>
+        </div>
+
+        <!-- View 2: Career Path View (Timeline Flow) -->
+        <div id="pathCanvasView" class="card p-5 hidden">
+            <h3 class="font-lg font-bold mb-2">🗺️ Student Career Path Journey</h3>
+            <p class="text-secondary text-sm mb-4">A structured view of current skills, gaps, courses, target roles, and hiring companies.</p>
+
+            <div id="careerPathContent">
+                <div class="text-center p-5 text-muted">Please select a student above and click "Explore Career Network".</div>
+            </div>
+        </div>
+
+        <!-- Node Inspector Side Panel -->
+        <aside id="nodeSidePanel" class="node-panel card p-4">
+            <div class="flex justify-between items-center mb-3 pb-2 border-bottom">
+                <h3 id="panelTitle" class="font-md font-bold">Node Details</h3>
+                <button class="btn btn-ghost btn-sm" onclick="closeSidePanel()">×</button>
+            </div>
+            <div id="panelContent" class="text-sm text-secondary">
+                <p>Click any node in the graph to inspect properties and connected network relationships.</p>
+            </div>
+        </aside>
+
+    </div>
+
+</div>
+
+<!-- Include Career Network Graph JS -->
+<script th:src="@{/js/career-network.js}"></script>
+
+</th:block>
+</body>
+</html>

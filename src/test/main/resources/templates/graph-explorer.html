@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(pageTitle='Graph Explorer', activePage='graph', contentFragment='graph-explorer')}">
+<head><title>Graph Explorer</title></head>
+<body>
+<th:block th:fragment="content">
+
+<!-- DB Error -->
+<div th:if="${!dbConnected}" class="empty-state">
+    <div class="empty-state-icon">🔌</div>
+    <h3>Database Unavailable</h3>
+    <p th:text="${dbError}">Cannot connect to CognoDB.</p>
+</div>
+
+<div th:if="${dbConnected}">
+
+    <!-- Controls -->
+    <div class="graph-controls fade-in">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <label style="font-size:14px;color:var(--text-muted);font-weight:500;">Select Student:</label>
+            <select id="student-select" style="min-width:220px;" onchange="loadGraph()">
+                <option value="">-- Choose a student --</option>
+                <option th:each="s : ${students}"
+                        th:value="${s.id}"
+                        th:text="${s.name}"
+                        th:selected="${param.studentId != null and param.studentId[0] == s.id}">Student Name</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="btn-load" onclick="loadGraph()" disabled>🔄 Load Graph</button>
+            <button class="btn btn-secondary btn-sm" onclick="resetLayout()">⟳ Reset View</button>
+        </div>
+        <div id="graph-status" style="font-size:13px;color:var(--text-muted);">Select a student to visualize their career network.</div>
+    </div>
+
+    <!-- Legend -->
+    <div class="graph-legend fade-in-1">
+        <div class="legend-item"><div class="legend-dot" style="background:#6366F1;"></div>Student</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#06B6D4;"></div>Skill</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#10B981;"></div>Job</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#F59E0B;"></div>Course</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#F43F5E;"></div>Company</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#A78BFA;"></div>Mentor</div>
+    </div>
+
+    <!-- Cytoscape Graph Canvas -->
+    <div id="cy-loading" style="display:none;" class="loading-overlay">
+        <div class="spinner"></div>
+        <div style="color:var(--text-muted);">Loading graph from CognoDB...</div>
+    </div>
+
+    <div id="cy-empty" style="display:none;" class="empty-state">
+        <div class="empty-state-icon">🕸️</div>
+        <h3>No Graph Data</h3>
+        <p>No connections found for this student.</p>
+    </div>
+
+    <div id="cy"></div>
+
+    <!-- Node Info Panel -->
+    <div id="node-info" class="card fade-in-2" style="margin-top:16px;display:none;">
+        <div class="card-header">
+            <div class="card-title" id="node-info-title">Node Details</div>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('node-info').style.display='none'">✕</button>
+        </div>
+        <div id="node-info-body" style="font-size:14px;color:var(--text-secondary);"></div>
+    </div>
+
+</div>
+
+<!-- Cytoscape.js from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+<script th:src="@{/js/graph.js}"></script>
+
+<script>
+// Pre-load if studentId was passed as query param
+const urlParams = new URLSearchParams(window.location.search);
+const preloadId = urlParams.get('studentId');
+if (preloadId) {
+    document.getElementById('student-select').value = preloadId;
+    loadGraph();
+}
+</script>
+
+</th:block>
+</body>
+</html>

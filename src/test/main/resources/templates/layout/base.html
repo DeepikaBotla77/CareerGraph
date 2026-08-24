@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(pageTitle, activePage, contentFragment)">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle} + ' | CareerGraph'">CareerGraph</title>
+    <meta name="description" th:content="${pageDescription} ?: 'Student Career Network powered by CognoDB graph database'"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<div class="layout">
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <a th:href="@{/}" style="text-decoration:none; color:inherit;">
+                <div class="brand-logo">
+                    <div class="brand-icon">🎓</div>
+                    <span class="brand-name">CareerGraph</span>
+                </div>
+                <div class="brand-tagline">Student Career Network</div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">MAIN</div>
+
+            <a th:href="@{/dashboard}" id="nav-dashboard"
+               th:classappend="${activePage == 'dashboard'} ? 'active' : ''"
+               class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a th:href="@{/students}" id="nav-students"
+               th:classappend="${activePage == 'students'} ? 'active' : ''"
+               class="nav-item">
+                <span class="nav-icon">👨‍🎓</span>
+                <span>Students</span>
+            </a>
+
+            <a th:href="@{/skills}" id="nav-skills"
+               th:classappend="${activePage == 'skills'} ? 'active' : ''"
+               class="nav-item">
+                <span class="nav-icon">🧩</span>
+                <span>Skills</span>
+            </a>
+
+            <a th:href="@{/jobs}" id="nav-jobs"
+               th:classappend="${activePage == 'jobs'} ? 'active' : ''"
+               class="nav-item">
+                <span class="nav-icon">💼</span>
+                <span>Jobs</span>
+            </a>
+
+            <a th:href="@{/courses}" id="nav-courses"
+               th:classappend="${activePage == 'courses'} ? 'active' : ''"
+               class="nav-item">
+                <span class="nav-icon">📚</span>
+                <span>Courses</span>
+            </a>
+
+            <a th:href="@{/companies}" id="nav-companies"
+               th:classappend="${activePage == 'companies'} ? 'active' : ''"
+               class="nav-item">
+                <span class="nav-icon">🏢</span>
+                <span>Companies</span>
+            </a>
+
+            <a th:href="@{/mentors}" id="nav-mentors"
+               th:classappend="${activePage == 'mentors'} ? 'active' : ''"
+               class="nav-item">
+                <span class="nav-icon">👨‍🏫</span>
+                <span>Mentors</span>
+            </a>
+
+            <div class="nav-section-label" style="margin-top:20px;">GRAPH</div>
+
+            <a th:href="@{/career-network}" id="nav-career-network"
+               th:classappend="${activePage == 'career-network' || activePage == 'graph'} ? 'active' : ''"
+               class="nav-item">
+                <span class="nav-icon">🌐</span>
+                <span>Career Network</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="db-status">
+                <div class="db-dot" th:classappend="${dbConnected != false} ? '' : 'error'" id="db-indicator"></div>
+                <span th:text="${dbConnected != false} ? 'CognoDB Connected' : 'DB Disconnected'">CognoDB Connected</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <header class="topbar">
+            <div>
+                <div class="topbar-title" th:text="${pageTitle} ?: 'Dashboard'">Dashboard</div>
+                <div class="topbar-subtitle" th:text="${pageSubtitle} ?: 'Student Career Network'">Student Career Network</div>
+            </div>
+            <div class="topbar-actions">
+                <button class="btn btn-secondary btn-sm" onclick="toggleSidebar()">☰ Menu</button>
+                <a th:href="@{/students/add}" class="btn btn-primary btn-sm">+ Add Student</a>
+            </div>
+        </header>
+
+        <!-- DB Error Banner -->
+        <div th:if="${dbConnected == false}" class="alert alert-error" style="margin:20px 32px 0;">
+            ⚠️ <strong>Database Unavailable</strong> —
+            <span th:text="${dbError} ?: 'Cannot connect to CognoDB. Please check configuration.'">
+                Cannot connect to CognoDB.
+            </span>
+        </div>
+
+        <!-- Page Content -->
+        <main class="page-content" th:replace="~{${contentFragment} :: content}">
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+
+<script>
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+</script>
+
+</body>
+</html>

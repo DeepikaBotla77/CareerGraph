@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(pageTitle='Companies', activePage='companies', contentFragment='companies')}">
+<head><title>Companies</title></head>
+<body>
+
+<th:block th:fragment="content">
+<div class="fade-in">
+
+    <div class="page-header flex justify-between items-center mb-4">
+        <div>
+            <h1 class="page-title font-xl">🏢 Partner Companies</h1>
+            <p class="text-secondary text-sm">Organizations offering job roles connected to student skill requirements.</p>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${companies == null || companies.empty}" class="empty-state">
+        <div class="empty-state-icon">🏢</div>
+        <h3>No Companies Found</h3>
+        <p>No company nodes exist in the graph yet.</p>
+    </div>
+
+    <!-- Companies Grid -->
+    <div th:if="${companies != null && !companies.empty}" class="grid grid-3 gap-4">
+        <div th:each="cMap : ${companies}" th:with="c=${cMap.company}" class="card p-4">
+            <div class="flex justify-between items-start mb-2">
+                <span class="badge badge-rose" th:text="${c.industry}">Tech</span>
+                <span class="badge badge-accent" th:text="${cMap.jobCount} + ' Open Jobs'">0 Jobs</span>
+            </div>
+
+            <h3 class="font-lg font-bold mb-1" th:text="${c.name}">Company Name</h3>
+            <div class="text-xs text-muted mb-3" th:text="'📍 ' + ${c.location}">Location</div>
+
+            <div class="border-top pt-3 mt-2">
+                <div class="text-xs text-secondary mb-2 font-bold">Open Positions:</div>
+                <ul class="available-jobs-list">
+                    <li th:each="jTitle : ${cMap.availableJobs}" th:text="${jTitle}">Software Engineer</li>
+                    <li th:if="${cMap.availableJobs == null || cMap.availableJobs.empty}" class="text-xs text-muted">No active listings</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>
+</th:block>
+</body>
+</html>

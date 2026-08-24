@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(pageTitle='Courses', activePage='courses', contentFragment='courses')}">
+<head><title>Courses</title></head>
+<body>
+
+<th:block th:fragment="content">
+<div class="fade-in">
+
+    <div class="page-header flex justify-between items-center mb-4">
+        <div>
+            <h1 class="page-title font-xl">📚 Course Directory</h1>
+            <p class="text-secondary text-sm">Educational courses mapped to skills for closing student skill gaps.</p>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${courses == null || courses.empty}" class="empty-state">
+        <div class="empty-state-icon">📚</div>
+        <h3>No Courses Found</h3>
+        <p>No course nodes exist in the graph yet.</p>
+    </div>
+
+    <!-- Course Cards Grid -->
+    <div th:if="${courses != null && !courses.empty}" class="grid grid-3 gap-4">
+        <div th:each="cMap : ${courses}" th:with="c=${cMap.course}" class="card p-4">
+            <div class="flex justify-between items-start mb-2">
+                <span class="badge badge-amber" th:text="${c.level}">Beginner</span>
+                <span class="text-xs text-muted" th:text="${c.duration}">4 weeks</span>
+            </div>
+            
+            <h3 class="font-lg font-bold mb-1" th:text="${c.name}">Course Name</h3>
+            <div class="text-xs text-muted mb-3" th:text="'Provider: ' + ${c.provider}">Provider</div>
+
+            <div class="border-top pt-3 mt-3">
+                <div class="text-xs text-secondary mb-2 font-bold">Skills Taught:</div>
+                <div class="chip-group">
+                    <span th:each="sk : ${cMap.skillsTaught}" class="chip chip-cyan" th:text="${sk}">Java</span>
+                    <span th:if="${cMap.skillsTaught == null || cMap.skillsTaught.empty}" class="text-xs text-muted">General CS</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</th:block>
+</body>
+</html>

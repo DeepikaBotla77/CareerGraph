@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(pageTitle='Dashboard', activePage='dashboard', contentFragment='dashboard')}">
+<head><title>Dashboard</title></head>
+<body>
+
+<th:block th:fragment="content">
+<!-- ============================================================
+     DASHBOARD
+     ============================================================ -->
+
+<!-- DB Error State -->
+<div th:if="${!dbConnected}" class="empty-state">
+    <div class="empty-state-icon">🔌</div>
+    <h3>Cannot Connect to CognoDB</h3>
+    <p th:text="${dbError}">Please configure your database credentials in environment variables.</p>
+</div>
+
+<!-- Dashboard Content -->
+<div th:if="${dbConnected}">
+
+    <!-- Clickable Stats Grid -->
+    <div class="stats-grid fade-in">
+        <a th:href="@{/students}" class="stat-card accent clickable">
+            <div class="stat-icon">👨‍🎓</div>
+            <div class="stat-value" th:text="${stats?.totalStudents ?: 0}">0</div>
+            <div class="stat-label">Students</div>
+        </a>
+        <a th:href="@{/skills}" class="stat-card cyan clickable">
+            <div class="stat-icon">🧩</div>
+            <div class="stat-value" th:text="${stats?.totalSkills ?: 0}">0</div>
+            <div class="stat-label">Skills</div>
+        </a>
+        <a th:href="@{/jobs}" class="stat-card emerald clickable">
+            <div class="stat-icon">💼</div>
+            <div class="stat-value" th:text="${stats?.totalJobs ?: 0}">0</div>
+            <div class="stat-label">Jobs</div>
+        </a>
+        <a th:href="@{/courses}" class="stat-card amber clickable">
+            <div class="stat-icon">📚</div>
+            <div class="stat-value" th:text="${stats?.totalCourses ?: 0}">0</div>
+            <div class="stat-label">Courses</div>
+        </a>
+        <a th:href="@{/companies}" class="stat-card rose clickable">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-value" th:text="${stats?.totalCompanies ?: 0}">0</div>
+            <div class="stat-label">Companies</div>
+        </a>
+        <a th:href="@{/mentors}" class="stat-card accent clickable">
+            <div class="stat-icon">👨‍🏫</div>
+            <div class="stat-value" th:text="${stats?.totalMentors ?: 0}">0</div>
+            <div class="stat-label">Mentors</div>
+        </a>
+    </div>
+
+    <!-- Content Grid: Recent Students + Top Skills -->
+    <div class="content-grid fade-in-1">
+
+        <!-- Recent Students -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Recent Students</div>
+                    <div class="card-subtitle">Latest additions to the network</div>
+                </div>
+                <a th:href="@{/students}" class="btn btn-ghost btn-sm">View All →</a>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${stats?.recentStudents == null || stats.recentStudents.empty}"
+                 class="empty-state" style="padding:30px 20px;">
+                <div class="empty-state-icon">👨‍🎓</div>
+                <p>No students found. Add a student to start growing the network.</p>
+                <a th:href="@{/students/add}" class="btn btn-primary btn-sm mt-2">+ Add Student</a>
+            </div>
+
+            <!-- Student List -->
+            <div th:each="s,i : ${stats?.recentStudents}" th:classappend="'fade-in-' + ${i.count}"
+                 style="display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.04);">
+                <div class="student-avatar" style="width:40px;height:40px;font-size:16px;"
+                     th:text="${#strings.substring(s.name, 0, 1)}">A</div>
+                <div style="flex:1;">
+                    <div style="font-weight:600;font-size:14px;color:var(--text-primary);" th:text="${s.name}">Name</div>
+                    <div style="font-size:12px;color:var(--text-muted);"
+                         th:text="${s.college} + ' · ' + ${s.branch}">College · Branch</div>
+                </div>
+                <div class="badge badge-accent" th:text="${s.graduationYear}">2026</div>
+                <a th:href="@{'/students/' + ${s.id}}" class="btn btn-ghost btn-sm">View →</a>
+            </div>
+        </div>
+
+        <!-- Top Skills Chart -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Top Skills</div>
+                    <div class="card-subtitle">Most common across students</div>
+                </div>
+                <a th:href="@{/skills}" class="btn btn-ghost btn-sm">All Skills →</a>
+            </div>
+
+            <div th:if="${stats?.topSkills == null || stats.topSkills.empty}"
+                 class="empty-state" style="padding:30px 20px;">
+                <p>No skill data available.</p>
+            </div>
+
+            <div th:if="${stats?.topSkills != null && !stats.topSkills.empty}"
+                 th:with="maxCount=${stats.topSkills[0].studentCount}">
+                <div class="skill-bar-item" th:each="sk : ${stats.topSkills}">
+                    <div class="skill-bar-label">
+                        <span th:text="${sk.name}">Skill</span>
+                        <span th:text="${sk.studentCount} + ' students'">0 students</span>
+                    </div>
+                    <div class="skill-bar-track">
+                        <div class="skill-bar-fill"
+                             th:style="'width:' + ${maxCount > 0 ? #numbers.formatDecimal(sk.studentCount * 100.0 / maxCount, 0, 0) : 0} + '%'"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- end content-grid -->
+
+    <!-- Quick Action Cards -->
+    <div class="content-grid-3 fade-in-2" style="margin-top:24px;">
+        <div class="card" style="text-align:center;cursor:pointer;" onclick="location.href='/students'">
+            <div style="font-size:36px;margin-bottom:12px;">👨‍🎓</div>
+            <div class="card-title">Browse Students</div>
+            <div class="card-subtitle" style="margin-top:6px;">Search and explore student profiles with their skills and recommendations</div>
+            <div style="margin-top:16px;"><span class="btn btn-primary btn-sm">Explore Students</span></div>
+        </div>
+        <div class="card" style="text-align:center;cursor:pointer;" onclick="location.href='/jobs'">
+            <div style="font-size:36px;margin-bottom:12px;">💼</div>
+            <div class="card-title">Browse Jobs</div>
+            <div class="card-subtitle" style="margin-top:6px;">View available positions and required skill sets</div>
+            <div style="margin-top:16px;"><span class="btn btn-primary btn-sm">Explore Jobs</span></div>
+        </div>
+        <div class="card" style="text-align:center;cursor:pointer;" onclick="location.href='/career-network'">
+            <div style="font-size:36px;margin-bottom:12px;">🌐</div>
+            <div class="card-title">Career Network</div>
+            <div class="card-subtitle" style="margin-top:6px;">Visualize the connected network of students, skills, jobs, and courses</div>
+            <div style="margin-top:16px;"><span class="btn btn-primary btn-sm">Open Network</span></div>
+        </div>
+    </div>
+
+</div><!-- end dbConnected -->
+
+</th:block>
+</body>
+</html>

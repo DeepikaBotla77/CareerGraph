@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(pageTitle='Skills Network', activePage='skills', contentFragment='skills')}">
+<head><title>Skills</title></head>
+<body>
+
+<th:block th:fragment="content">
+<div class="fade-in">
+
+    <!-- Header Banner -->
+    <div class="page-header flex justify-between items-center mb-4">
+        <div>
+            <h1 class="page-title font-xl">🧩 Skill Network Catalog</h1>
+            <p class="text-secondary text-sm">Central skill nodes connecting students, required job specifications, and learning courses.</p>
+        </div>
+    </div>
+
+    <!-- Search Input -->
+    <div class="card p-3 mb-4">
+        <input type="text" id="skillSearchInput" class="form-control" placeholder="🔍 Search skills by name or category..." oninput="filterSkillsTable()"/>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${skillStats == null || skillStats.empty}" class="empty-state">
+        <div class="empty-state-icon">🧩</div>
+        <h3>No Skills Found</h3>
+        <p>No skill nodes exist in the graph yet.</p>
+    </div>
+
+    <!-- Skill Grid Cards -->
+    <div th:if="${skillStats != null && !skillStats.empty}" class="grid grid-3 gap-4" id="skillsContainer">
+        <div th:each="sk : ${skillStats}" class="card skill-card p-4"
+             th:data-name="${#strings.toLowerCase(sk.name)}"
+             th:data-category="${#strings.toLowerCase(sk.category)}">
+            <div class="flex justify-between items-start mb-2">
+                <div class="badge badge-cyan" th:text="${sk.category}">Category</div>
+                <span class="text-xs text-muted">ID: <code th:text="${sk.id}">id</code></span>
+            </div>
+            <h3 class="font-lg font-bold mb-3" th:text="${sk.name}">Java</h3>
+            
+            <div class="skill-stats-breakdown">
+                <div class="stat-mini">
+                    <span class="stat-mini-value" th:text="${sk.studentCount}">0</span>
+                    <span class="stat-mini-label">👨‍🎓 Students</span>
+                </div>
+                <div class="stat-mini">
+                    <span class="stat-mini-value" th:text="${sk.jobCount}">0</span>
+                    <span class="stat-mini-label">💼 Jobs</span>
+                </div>
+                <div class="stat-mini">
+                    <span class="stat-mini-value" th:text="${sk.courseCount}">0</span>
+                    <span class="stat-mini-label">📚 Courses</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function filterSkillsTable() {
+    const q = document.getElementById('skillSearchInput').value.toLowerCase();
+    const cards = document.querySelectorAll('.skill-card');
+    cards.forEach(card => {
+        const name = card.getAttribute('data-name');
+        const cat = card.getAttribute('data-category');
+        if (name.includes(q) || cat.includes(q)) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+</th:block>
+</body>
+</html>

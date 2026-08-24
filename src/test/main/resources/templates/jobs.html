@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(pageTitle='Jobs', activePage='jobs', contentFragment='jobs')}">
+<head><title>Jobs</title></head>
+<body>
+<th:block th:fragment="content">
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;" class="fade-in">
+    <div>
+        <div class="section-title" style="font-size:18px;margin-bottom:4px;">Available Jobs</div>
+        <div style="font-size:13px;color:var(--text-muted);"
+             th:text="${jobs?.size() ?: 0} + ' positions available'">0 positions</div>
+    </div>
+</div>
+
+<!-- DB Error -->
+<div th:if="${!dbConnected}" class="empty-state">
+    <div class="empty-state-icon">🔌</div>
+    <h3>Database Unavailable</h3>
+    <p th:text="${dbError}">Cannot connect.</p>
+</div>
+
+<!-- Empty State -->
+<div th:if="${dbConnected and (jobs == null or jobs.empty)}" class="empty-state">
+    <div class="empty-state-icon">💼</div>
+    <h3>No Jobs Yet</h3>
+    <p>Click <strong>Seed Data</strong> to load sample jobs.</p>
+</div>
+
+<!-- Jobs Table -->
+<div class="card fade-in-1" th:if="${dbConnected and jobs != null and !jobs.empty}">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Position</th>
+                    <th>Company</th>
+                    <th>Level</th>
+                    <th>Location</th>
+                    <th>Salary Range</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="entry : ${jobs}">
+                    <td>
+                        <div style="font-weight:600;color:var(--text-primary);"
+                             th:text="${entry['job'].title}">Job Title</div>
+                    </td>
+                    <td>
+                        <div style="color:var(--accent-light);font-weight:500;"
+                             th:text="${entry['company'].name}">Company</div>
+                        <div style="font-size:11px;color:var(--text-muted);"
+                             th:text="${entry['company'].industry}">Industry</div>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:class="'badge ' + (${entry['job'].level == 'Senior'} ? 'badge-rose' : (${entry['job'].level == 'Mid'} ? 'badge-amber' : 'badge-emerald'))"
+                              th:text="${entry['job'].level}">Level</span>
+                    </td>
+                    <td>
+                        <span style="font-size:13px;" th:text="'📍 ' + ${entry['job'].location}">Location</span>
+                    </td>
+                    <td>
+                        <span style="font-size:13px;color:var(--emerald-light);"
+                              th:text="${entry['job'].salaryRange}">Salary</span>
+                    </td>
+                    <td>
+                        <div style="display:flex;gap:8px;">
+                            <!-- View skill gap: let user pick a student via dropdown on student detail -->
+                            <a th:href="@{'/students'}"
+                               class="btn btn-primary btn-sm"
+                               th:title="'Find matches for: ' + ${entry['job'].title}">
+                                Find Matches
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Level Filter Chips (client-side JS) -->
+<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;" class="fade-in" id="filter-chips">
+    <span class="btn btn-secondary btn-sm" onclick="filterJobs('all')" id="filter-all">All Levels</span>
+    <span class="btn btn-secondary btn-sm" onclick="filterJobs('Junior')" id="filter-junior">Junior</span>
+    <span class="btn btn-secondary btn-sm" onclick="filterJobs('Mid')" id="filter-mid">Mid</span>
+    <span class="btn btn-secondary btn-sm" onclick="filterJobs('Senior')" id="filter-senior">Senior</span>
+</div>
+
+<script>
+function filterJobs(level) {
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        const badge = row.querySelector('.badge');
+        if (!badge) return;
+        row.style.display = (level === 'all' || badge.textContent.trim() === level) ? '' : 'none';
+    });
+    document.querySelectorAll('[id^=filter-]').forEach(b => b.classList.remove('btn-primary'));
+    document.getElementById('filter-' + level.toLowerCase())?.classList.add('btn-primary');
+}
+</script>
+
+</th:block>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(pageTitle='Mentors', activePage='mentors', contentFragment='mentors')}">
+<head><title>Mentors</title></head>
+<body>
+
+<th:block th:fragment="content">
+<div class="fade-in">
+
+    <div class="page-header flex justify-between items-center mb-4">
+        <div>
+            <h1 class="page-title font-xl">👨‍🏫 Industry Mentors</h1>
+            <p class="text-secondary text-sm">Professional mentors guiding students through career milestones and technical growth.</p>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${mentors == null || mentors.empty}" class="empty-state">
+        <div class="empty-state-icon">👨‍🏫</div>
+        <h3>No Mentors Found</h3>
+        <p>No mentor nodes exist in the graph yet.</p>
+    </div>
+
+    <!-- Mentors Grid -->
+    <div th:if="${mentors != null && !mentors.empty}" class="grid grid-3 gap-4">
+        <div th:each="mMap : ${mentors}" th:with="m=${mMap.mentor}" class="card p-4">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="mentor-avatar" th:text="${#strings.substring(m.name, 0, 1)}">M</div>
+                <div>
+                    <h3 class="font-md font-bold" th:text="${m.name}">Mentor Name</h3>
+                    <div class="text-xs text-muted" th:text="${m.designation}">Senior Engineer</div>
+                </div>
+            </div>
+
+            <div class="border-top pt-3 flex justify-between items-center text-xs">
+                <span class="text-secondary">🏢 <span th:text="${m.company}">Company</span></span>
+                <span class="badge badge-cyan" th:text="${mMap.studentCount} + ' Mentees'">0 Mentees</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+</th:block>
+</body>
+</html>

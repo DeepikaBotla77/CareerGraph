@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(pageTitle='Students Network', activePage='students', contentFragment='students')}">
+<head><title>Students</title></head>
+<body>
+<th:block th:fragment="content">
+
+<!-- Search + Header -->
+<div class="page-header flex justify-between items-center mb-4 fade-in">
+    <div>
+        <h1 class="page-title font-xl">👨‍🎓 Student Directory</h1>
+        <p class="text-secondary text-sm" th:text="${students?.size() ?: 0} + ' students active in the career graph network'">0 students</p>
+    </div>
+    <div class="flex items-center gap-3">
+        <form th:action="@{/students}" method="get">
+            <div class="search-bar" style="max-width:300px;">
+                <span class="search-icon">🔍</span>
+                <input type="text" name="search" id="search-input"
+                       th:value="${search}"
+                       placeholder="Search by student name..."
+                       autocomplete="off"/>
+            </div>
+        </form>
+        <a th:href="@{/students/add}" class="btn btn-primary">+ Add Student</a>
+    </div>
+</div>
+
+<!-- DB Error State -->
+<div th:if="${!dbConnected}" class="empty-state">
+    <div class="empty-state-icon">🔌</div>
+    <h3>Database Unavailable</h3>
+    <p th:text="${dbError}">Please check your CognoDB connection.</p>
+</div>
+
+<!-- Empty State -->
+<div th:if="${dbConnected and (students == null or students.empty)}" class="empty-state card p-5 text-center">
+    <div class="empty-state-icon">👨‍🎓</div>
+    <h3 class="font-lg mb-2" th:text="${search != null and !search.empty} ? 'No students found for &quot;' + ${search} + '&quot;' : 'No Students Yet'">No Students</h3>
+    <p class="text-secondary text-sm mb-4">Add a new student manually to start analyzing career matches and skill gaps.</p>
+    <div class="flex justify-center gap-2">
+        <a th:href="@{/students/add}" class="btn btn-primary">+ Add Student</a>
+        <a th:if="${search != null and !search.empty}" href="/students" class="btn btn-secondary">Clear Search</a>
+    </div>
+</div>
+
+<!-- Students Grid -->
+<div class="grid grid-3 gap-4" th:if="${dbConnected and students != null and !students.empty}">
+    <div th:each="student,i : ${students}"
+         th:classappend="'fade-in-' + ${i.count > 5 ? 5 : i.count}"
+         class="card student-card p-4">
+
+        <div class="flex items-start gap-3 mb-3">
+            <div class="student-avatar"
+                 th:text="${#strings.toUpperCase(#strings.substring(student.name, 0, 1))}">A</div>
+            <div class="flex-1">
+                <h3 class="font-md font-bold mb-1" th:text="${student.name}">Student Name</h3>
+                <div class="text-xs text-muted mb-2" th:text="${student.college}">College</div>
+                <div class="chip-group">
+                    <span class="badge badge-accent" th:text="${student.branch}">Branch</span>
+                    <span class="badge badge-cyan" th:text="'Class of ' + ${student.graduationYear}">2026</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-xs text-muted mb-3 flex items-center gap-1">
+            <span>📍</span> <span th:text="${student.location}">Location</span>
+        </div>
+
+        <div class="border-top pt-3 flex gap-2">
+            <a th:href="@{'/students/' + ${student.id}}"
+               class="btn btn-primary btn-sm flex-1 text-center justify-center">
+                View Profile
+            </a>
+            <a th:href="@{'/career-network?studentId=' + ${student.id}}"
+               class="btn btn-secondary btn-sm" title="View in Career Network">🌐</a>
+        </div>
+    </div>
+</div>
+
+</th:block>
+</body>
+</html>
